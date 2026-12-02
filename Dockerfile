@@ -16,6 +16,9 @@ RUN npm run assets:build
 FROM ruby:4.0.10 AS ruby-build
 ARG BASE_PATH
 
+# jekyll-shiki needs node
+COPY --from=node:26-slim /usr/local/bin/node /usr/local/bin/node
+
 RUN bundle config --global frozen 1
 WORKDIR /usr/app
 COPY Gemfile Gemfile.lock ./
@@ -27,6 +30,7 @@ RUN bundle install
 
 COPY ./src ./src
 COPY --from=node-build /usr/app/src/assets /usr/app/src/assets
+COPY --from=node-build /usr/app/node_modules /usr/app/node_modules
 
 RUN bundle exec jekyll build --source ./src ${BASE_PATH:+--baseurl $BASE_PATH}
 
