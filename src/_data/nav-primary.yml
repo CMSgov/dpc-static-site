@@ -40,6 +40,9 @@
       url: /api-documentation/attribution/attestation.html
       mobile_only: true
     
+    - name: Migrating to v3
+      url: /api-documentation/v3-migration-guide.html
+
     - name: Export Data
       url: /api-documentation/export-data.html
     
