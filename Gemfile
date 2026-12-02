@@ -20,6 +20,7 @@ gem "kramdown-parser-gfm"
 group :jekyll_plugins do
   gem "jekyll-feed", "~> 0.18"
   gem 'jekyll-sitemap'
+  gem "jekyll-shiki"
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

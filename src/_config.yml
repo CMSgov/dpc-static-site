@@ -36,9 +36,18 @@ url: "https://dpc.cms.gov"
 
 # Build settings
 markdown: kramdown
+
+kramdown:
+  syntax_highlighter_opts:
+    disable: true
+    
 plugins:
   - jekyll-feed
   - jekyll-sitemap
+  - jekyll-shiki
+
+shiki:
+  file_path: shiki.config.mjs
 
 webrick:
   headers:
