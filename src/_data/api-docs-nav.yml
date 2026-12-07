@@ -33,15 +33,15 @@
   - name: Attestation
     url: /api-documentation/attribution/attestation.html
 
+- name: Migrating to v3
+  url: /api-documentation/v3-migration-guide.html
+
 - name: Export Data
   url: /api-documentation/export-data.html
   children:
 
   - name: How to Filter Claims Data
     url: /api-documentation/export-data/how-to-filter.html
-
-  - name: /Patient/$everything
-    url: /api-documentation/export-data/patient-everything.html
 
 - name: Postman Collection
   url: /api-documentation/postman-collection.html
