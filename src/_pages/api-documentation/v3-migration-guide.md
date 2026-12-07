@@ -31,12 +31,18 @@ All v3 resources use [HL7® FHIR® R4](https://hl7.org/fhir/R4/). v1 used STU3, 
 
 Every endpoint uses the `/api/v3` path. There are no changes to the hostname.
 
+<div class="no-copy" markdown="1">
+
 ```diff
 - https://prod.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$export
 + https://prod.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export
 ```
 
+</div>
+
 This also applies to URLs inside request bodies and responses, such as `Content-Location`, `output[].url` in the job manifest, and StructureDefinition profile URLs:
+
+<div class="no-copy" markdown="1">
 
 ```diff
   "meta": {
@@ -47,11 +53,15 @@ This also applies to URLs inside request bodies and responses, such as `Content-
   }
 ```
 
+</div>
+
 If you store or compare any of these URLs, update them too.
 
 ### The JWT aud claim changes
 
 The `aud` claim in the JWT you sign to get a bearer token must point to the v3 token endpoint. `/api/v3/Token/auth` will reject a JWT with a v1 `aud`.
+
+<div class="no-copy" markdown="1">
 
 ```diff
   {
@@ -64,6 +74,8 @@ The `aud` claim in the JWT you sign to get a bearer token must point to the v3 t
   }
 ```
 
+</div>
+
 ### The X-Provenance header uses the R4 Provenance shape
 
 Requests that create or change a Group still require an [`X-Provenance` attestation header]({{ '/api-documentation/attribution/attestation.html#build-the-x-provenance-header' | relative_url }}). In v3, the Provenance Resource in that header must be valid R4. Update the following three fields:
@@ -71,6 +83,8 @@ Requests that create or change a Group still require an [`X-Provenance` attestat
 - `reason` is a list of CodeableConcepts, so each code moves inside a `coding` array.
 - `agent.whoReference` is renamed `agent.who`.
 - `agent.onBehalfOfReference` is renamed `agent.onBehalfOf`.
+
+<div class="no-copy" markdown="1">
 
 ```diff
   {
@@ -121,9 +135,13 @@ Requests that create or change a Group still require an [`X-Provenance` attestat
   }
 ```
 
+</div>
+
 ### $add and $remove are renamed to $member-add and $member-remove
 
 The Group membership operations use the names from the [Da Vinci Member Attribution (ATR)](https://hl7.org/fhir/us/davinci-atr/) implementation guide. Each request body is unchanged between v1 and v3.
+
+<div class="no-copy" markdown="1">
 
 ```diff
 - POST /api/v1/Group/{GROUP_ID}/$add
@@ -133,16 +151,22 @@ The Group membership operations use the names from the [Da Vinci Member Attribut
 + POST /api/v3/Group/{GROUP_ID}/$member-remove
 ```
 
+</div>
+
 ### Single-patient operations are removed
 
 v3 has no direct equivalent for `/Patient/{PATIENT_ID}/$everything` or `/Patient/{PATIENT_ID}/$export`. All claims data now comes from `/Group/{GROUP_ID}/$export`.
 
 If you used `$everything` to fetch one patient's history synchronously, export the patient's Group and filter the results by MBI. To keep files small, combine `_type` with `_since`.
 
+<div class="no-copy" markdown="1">
+
 ```diff
 - GET /api/v1/Patient/{PATIENT_ID}/$everything
 + GET /api/v3/Group/{GROUP_ID}/$export?_type=ExplanationOfBenefit,Patient,Coverage
 ```
+
+</div>
 
 Previously, `$everything` returned `200 OK` with a Bundle. Now, `$export` starts an asynchronous job which returns `202 Accepted`. You can poll the `Content-Location` URL until the job finishes. See [Export Data]({{ '/api-documentation/export-data.html' | relative_url }}) for the full job flow.
 
@@ -160,6 +184,8 @@ For a full list of field changes, see the **R3 Diff** tab of each Resource Conte
 
 In v3, every error response contains an R4 [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) in the response body.
 
+<div class="no-copy" markdown="1">
+
 ```json
 {
   "resourceType": "OperationOutcome",
@@ -173,19 +199,29 @@ In v3, every error response contains an R4 [OperationOutcome](https://hl7.org/fh
 }
 ```
 
+</div>
+
 ### Extension and code system URLs changed
 
 Extension and code system URLs now use a `StructureDefinition` or `CodeSystem` path named after the source data element. If you read extensions by URL, update your lookups.
+
+<div class="no-copy" markdown="1">
 
 ```diff
 - https://bluebutton.cms.gov/resources/variables/nch_near_line_rec_ident_cd/
 + https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-NRLN-RIC-CD
 ```
 
+</div>
+
+<div class="no-copy" markdown="1">
+
 ```diff
 - https://bluebutton.cms.gov/resources/variables/nch_near_line_rec_ident_cd
 + https://bluebutton.cms.gov/fhir/CodeSystem/CLM-NRLN-RIC-CD
 ```
+
+</div>
 
 ### Resource IDs don't carry over from v1
 
