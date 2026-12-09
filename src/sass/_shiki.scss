@@ -59,10 +59,6 @@ $code-copy-icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0
     &[data-copied] {
       background-image: code-icon($code-copy-icon + "M9 14l2 2 4-4");
     }
-
-    .no-copy [data-copy-btn] {
-      display: none;
-    }
   }
 
   pre.shiki {
@@ -79,6 +75,21 @@ $code-copy-icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0
     padding: 0 64px 0 16px;
     font-family: family('mono');
     line-height: 1.7;
+  }
+
+  .no-copy & {
+    [data-copy-btn] {
+      display: none;
+    }
+
+    pre.shiki code {
+      padding: 0 16px;
+    }
+
+    pre.shiki .line.highlighted,
+    pre.shiki .line.diff {
+      padding: 0 16px;
+    }
   }
 
   // Full-line highlights: stretch each line past the code padding above
