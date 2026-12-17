@@ -8,7 +8,7 @@ in-page-nav: true
 
 # {{ page.page_title }}
 
-CMS requires practitioners to attest that they have a treatment-related relationship with every patient on Medicare whose data they’ll access with DPC. DPC enforces this by requiring an attestation (a [Provenance Resource](https://www.hl7.org/fhir/STU3/provenance.html) in the `X-Provenance` HTTP header) on any request that adds patients to a [Group Resource](https://www.hl7.org/fhir/STU3/group.html) (or "roster"). 
+CMS requires practitioners to attest that they have a treatment-related relationship with every patient on Medicare whose data they’ll access with DPC. DPC enforces this by requiring an attestation (a [Provenance Resource](https://www.hl7.org/fhir/R4/provenance.html) in the `X-Provenance` HTTP header) on any request that adds patients to a [Group Resource](https://www.hl7.org/fhir/R4/group.html) (or "roster"). 
 
 The Group Resource is the FHIR object representing a practitioner's roster of attributed patients.
 
@@ -347,9 +347,9 @@ When creating a group, DPC sets each member's `period.start` to the time of attr
 
 ## Locate your Group ID
 
-You can only pull data for one practitioner's patient group at a time. Send a `GET` request to the `/Group` endpoint to retrieve the practitioner's [attribution group](https://hl7.org/fhir/STU3/group.html). Use their NPI number as a parameter.
+You can only pull data for one practitioner's patient group at a time. Send a `GET` request to the `/Group` endpoint to retrieve the practitioner's [attribution group](https://hl7.org/fhir/R4/group.html). Use their NPI number as a parameter.
 
-The response will return a [Bundle](https://www.hl7.org/fhir/STU3/bundle.html) Resource which contains attribution groups for the given practitioner.
+The response will return a [Bundle](https://www.hl7.org/fhir/R4/bundle.html) Resource which contains attribution groups for the given practitioner.
 
 You can use the Group ID value of the returned resources to [initiate an export job]({{ "/api-documentation/export-data.html#initiating-an-export-job" | relative_url }}). Find your Group ID by referencing the `id` variable in your group's resource object.
 

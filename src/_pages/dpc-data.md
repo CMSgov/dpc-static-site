@@ -53,13 +53,13 @@ DPC uses the <a href="https://hl7.org/fhir/R4/overview.html" target="_blank" rel
 ## Resource types
 
 ### ExplanationOfBenefit (EOB)
-[ExplanationOfBenefit](https://hl7.org/fhir/STU3/explanationofbenefit.html) stores details about episodes of care, including where and when the service was performed, insurance diagnosis codes, who the provider was, and the cost.
+[ExplanationOfBenefit](https://hl7.org/fhir/R4/explanationofbenefit.html) stores details about episodes of care, including where and when the service was performed, insurance diagnosis codes, who the provider was, and the cost.
 
 ### Patient
-[Patient](https://hl7.org/fhir/STU3/patient.html) stores enrollees' demographic details and updates to their [Medicare Patient Identifiers](https://www.cms.gov/training-education/partner-outreach-resources/new-medicare-card/medical-beneficiary-identifiers-mbis) (MBI).
+[Patient](https://hl7.org/fhir/R4/patient.html) stores enrollees' demographic details and updates to their [Medicare Patient Identifiers](https://www.cms.gov/training-education/partner-outreach-resources/new-medicare-card/medical-beneficiary-identifiers-mbis) (MBI).
 
 ### Coverage
-[Coverage](https://hl7.org/fhir/STU3/coverage.html) provides high-level descriptors of an insurance plan such as that found in the enrollee's insurance coverage.
+[Coverage](https://hl7.org/fhir/R4/coverage.html) provides high-level descriptors of an insurance plan such as that found in the enrollee's insurance coverage.
 
 ## Sample files 
 

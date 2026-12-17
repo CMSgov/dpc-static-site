@@ -130,7 +130,7 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}' \
 
 </div>
 
-Each `output` item contains a `count` (the number of records in the NDJSON file) and a checksum/length for integrity verification. The `error` array (empty when there are no errors) lists URLs to NDJSON files containing per-resource [OperationOutcome](http://hl7.org/fhir/STU3/operationoutcome.html) failures.
+Each `output` item contains a `count` (the number of records in the NDJSON file) and a checksum/length for integrity verification. The `error` array (empty when there are no errors) lists URLs to NDJSON files containing per-resource [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) failures.
 
 ## Retrieve the NDJSON output file(s)
 
