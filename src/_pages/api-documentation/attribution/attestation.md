@@ -327,7 +327,7 @@ When creating a group, DPC sets each member's `period.start` to the time of attr
 <!-- #### Common errors
 
 - **`500` with `Roster MUST have attributed Provider`** usually means a `Patient/...` reference is using an MBI instead of the patient's DPC FHIR `id`. The same error can also surface if you send `valueReference` instead of `valueCodeableConcept` for the practitioner.
-- **`403` with `Could not create a roster for this provider as they already have one`** means this practitioner already has a Group Resource. Either [locate the existing Group ID](#locate-your-group-id) and update it, or delete it first.
+- **`403` with `Could not create a roster for this provider as they already have one`** means this practitioner already has a Group Resource. Either [locate the existing Group ID](#locate-your-group-id) and update it, or [delete it](#delete-a-group) first.
 - **`401 Unauthorized` with a token that looks valid** is most often a truncated paste (the token is missing leading characters) or an expired token (5-minute TTL). -->
 
 ## Locate your Group ID
@@ -772,6 +772,31 @@ The response shows the group's full member history. Patients newly listed in the
 }
 {% endcapture %}
 {% include copy_snippet.html code=snippet language="json" %}
+
+## Delete a group
+
+Send a `DELETE` request to the `/Group/{GROUP_ID}` endpoint to permanently remove a practitioner's group. This is useful when a practitioner leaves your organization or when you need to recreate a practitioner's group from scratch. Each practitioner can only have one group.
+
+{% include alert.html variant="warning" text="Deleting a group can't be undone. Unlike removing patients or overwriting membership, the group and its member history are removed. You won't be able to use the Group ID to export data." classNames="measure-6" %}
+
+**Example request**
+
+{% capture snippet %}
+DELETE /api/v3/Group/{GROUP_ID}
+{% endcapture %}
+{% include copy_snippet.html code=snippet language="http" %}
+
+**Example cURL command**
+
+{% capture snippet %}
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}' \
+    -H "Authorization: Bearer $BEARER_TOKEN" \
+    -H 'Accept: application/fhir+json' \
+    -X DELETE
+{% endcapture %}
+{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+
+On success, the API returns `200 OK` with an empty body. If the Group ID doesn't exist or belongs to another organization, the API returns `404 Not Found`.
 
 ## Attestation expiration
 
