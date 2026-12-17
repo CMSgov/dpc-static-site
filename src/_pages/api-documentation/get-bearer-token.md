@@ -28,21 +28,32 @@ A bearer token makes sure every request or interaction with the API can be trace
 {% include alert.html variant="warning" text="The bearer token must be set in the Authorization header in every API request and has a maximum expiration time of 5 minutes." slim="true" classNames="measure-6" %}
 
 **Example header**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```http
 Authorization: Bearer $BEARER_TOKEN
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 To create a `BEARER_TOKEN`, submit a valid JWT to the `/Token/auth` endpoint via a `POST` request. The `POST` request body's Content Type must be `application/x-www-form-urlencoded`. The body of the request must be URL encoded.
 
 **Example request**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```http
 POST /api/v3/Token/auth
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Token/auth' \
      -H 'Content-Type: application/x-www-form-urlencoded' \
      -H 'Accept: application/json' \
@@ -50,8 +61,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Token/auth' \
      --data-urlencode 'scope=system/*.*' \
      --data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
      --data-urlencode 'client_assertion={SIGNED_JWT}'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" %}
+```
+
+</div>
 
 The `{SIGNED_JWT}` above is returned from the JWT Tool.
 
@@ -63,15 +75,18 @@ Each token request needs its own JWT value. Once your bearer token expires, you 
 
 The endpoint response is a JSON object which contains the bearer token, the lifetime of the token (in seconds), and the authorized system scopes.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
  "access_token": "{BEARER_TOKEN}",
  "token_type": "bearer",
  "expires_in": 300,
  "scope": "system/*.*"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Recommended: Extract the token as a variable
 
@@ -79,7 +94,9 @@ You can extract the bearer token and store the token as `$BEARER_TOKEN` from the
 
 We'll continue to use the `$BEARER_TOKEN` variable in subsequent cURL examples.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```bash
 BEARER_TOKEN=$(curl -s 'https://sandbox.dpc.cms.gov/api/v3/Token/auth' \
      -H 'Content-Type: application/x-www-form-urlencoded' \
      -H 'Accept: application/json' \
@@ -88,5 +105,6 @@ BEARER_TOKEN=$(curl -s 'https://sandbox.dpc.cms.gov/api/v3/Token/auth' \
      --data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
      --data-urlencode 'client_assertion={SIGNED_JWT}' \
      | jq -r '.access_token')
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" %}
+```
+
+</div>

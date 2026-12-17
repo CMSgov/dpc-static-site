@@ -14,16 +14,22 @@ Review these steps if you'd prefer to create a JWT manually without using the [J
 
 The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting up DPC sandbox credentials. See [Create a public key]({{ "/api-documentation/get-sandbox-credentials.html#3-create-a-public-key" | relative_url }}).
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "alg": "RS384",
   "kid": "{PUBLIC_KEY_ID}"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 **Example decoded payload**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```json
 {
   "iss": "{CLIENT_TOKEN}",
   "sub": "{CLIENT_TOKEN}",
@@ -31,8 +37,9 @@ The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting 
   "exp": {EXPIRATION_TIMESTAMP},
   "jti": "{JWT_ID}"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 
 {% capture alertContent %}
@@ -49,18 +56,22 @@ The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting 
 The `/Token/validate` endpoint lets you submit your Signed JWT for validation.
 
 **Example request**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```http
 POST /api/v3/Token/validate
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
+
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Token/validate' \
     -H 'Accept: application/json' \
     -H 'Content-Type: text/plain' \
     -d '{SIGNED_JWT}'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 The API will return `200 OK` if the JWT is valid. If not it will return an error message.

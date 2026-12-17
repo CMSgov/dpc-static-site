@@ -45,24 +45,28 @@ Newly attributed enrollees are those who’ve been assigned to your model entity
 #### Example request using _since with /Patient
 
 <!-- snippet -->
-{% capture curlSnippet %}{% raw %}
+
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Patient/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+```
+
+</div>
 
 #### Example curl command using _since with /Patient
 
 This command combines the `GET` request and request header. The dollar sign `$` before `export` in the URL indicates the endpoint is an action, not a resource.
 
 <!-- snippet -->
-{% capture curlSnippet %}{% raw %}
+
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Patient/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 ### Using _since with /Group 
 
@@ -77,21 +81,23 @@ The request below will return:
 - Claims data last updated since July 1, 2026 for existing enrollees 
 - Claims data as far back as 2014 for all new enrollees attributed to your organization in the last month
 
-{% capture curlSnippet %}{% raw %}
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Group/all/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+```
+
+</div>
 
 #### Example curl command using _since with /Group
 
-{% capture curlSnippet %}{% raw %}
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 ## The _type parameter 
 
@@ -103,28 +109,33 @@ You'll need to use commas when specifying multiple resource types. The examples 
 
 #### Example request for 1 resource type
 
-{% capture curlSnippet %}{% raw %}
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Group/all/$export?_type=Patient
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+```
+
+</div>
 
 #### Example request for 2 resource types
 
-{% capture curlSnippet %}{% raw %}
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Group/all/$export?_type=ExplanationOfBenefit,Patient
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+```
+
+</div>
 
 #### Example curl command using _type
 
-{% capture curlSnippet %}{% raw %}
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=ExplanationOfBenefit,Patient" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 ## The _typeFilter parameter
 
@@ -152,21 +163,23 @@ The request below will return:
 - All Patient and Coverage resources
 - ExplanationOfBenefit resources of fully adjudicated claims only
 
-{% capture curlSnippet %}{% raw %}
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Group/all/$export?_typeFilter=ExplanationOfBenefit%3Foutcome%3Dcomplete
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+```
+
+</div>
 
 #### Example curl command using _typeFilter
 
-{% capture curlSnippet %}{% raw %}
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_typeFilter=ExplanationOfBenefit%3Foutcome%3Dcomplete" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 ## The runout identifier
 
@@ -176,48 +189,54 @@ The `runout` identifier lets you request runouts data for enrollees attributed t
 
 #### Example request for 1 resource type using `runout`
 
-{% capture curlSnippet %}{% raw %}
-GET /api/v3/Group/runout/$export?_type=Patient
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+<div class="no-copy" markdown="1">
 
-{% capture curlSnippet %}{% raw %}
+```http
+GET /api/v3/Group/runout/$export?_type=Patient
+```
+
+</div>
+
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export?_type=Patient" \
     -H "accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 #### Example request for 2 resource types using `runout` 
 
-{% capture curlSnippet %}{% raw %}
-GET /api/v3/Group/runout/$export?_type=ExplanationOfBenefit,Patient
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+<div class="no-copy" markdown="1">
 
-{% capture curlSnippet %}{% raw %}
+```http
+GET /api/v3/Group/runout/$export?_type=ExplanationOfBenefit,Patient
+```
+
+</div>
+
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export?_type=ExplanationOfBenefit,Patient" \
     -H "accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```
 
 #### Request for all resources using `runout`
 
-{% capture curlSnippet %}{% raw %}
-GET /api/v3/Group/runout/$export
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" %}
+<div class="no-copy" markdown="1">
 
-{% capture curlSnippet %}{% raw %}
+```http
+GET /api/v3/Group/runout/$export
+```
+
+</div>
+
+```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export" \
     -H "accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
-{% endraw %}{% endcapture %}
-{% include copy_snippet.html code=curlSnippet language="shell" can_copy=true %}
+```

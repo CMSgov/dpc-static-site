@@ -13,41 +13,51 @@ in-page-nav: true
 The `GET` `/Practitioner` operation lets you retrieve a [bundle](https://www.hl7.org/fhir/STU3/bundle.html) of Practitioner Resources. 
 
 **Example request**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Practitioner
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
+
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner' \
  -H "Authorization: Bearer $BEARER_TOKEN" \
  -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 ## Get a specific practitioner
 
 Retrieve a single practitioner by providing an NPI number. 
 
 **Example request**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Practitioner?identifier={PRACTITIONER_NPI}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
+
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner?identifier={PRACTITIONER_NPI}' \
  -H "Authorization: Bearer $BEARER_TOKEN" \
  -H 'Accept: application/fhir+json' \
  -H 'Content-Type: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "searchset",
@@ -81,6 +91,6 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner?identifier={PRACTITIONER_N
     }
   ]
 }
+```
 
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+</div>

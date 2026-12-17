@@ -29,13 +29,16 @@ Each export job operates on a single attribution group. The Group ID is the `id`
 
 **Example Group Resource**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 "resource": {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ### Initiate the export
 
@@ -43,29 +46,34 @@ Make a `GET` request to `/Group/{GROUP_ID}/$export` with `Authorization`, `Accep
 
 **Example request**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```http
 GET /api/v3/Group/{GROUP_ID}/$export
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json' \
      -H 'Prefer: respond-async'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 The API returns `202 Accepted` for successful requests. The response body is empty; the Job URL is returned in the `Content-Location` response header.
 
 **Example response header** (`202 Accepted`)
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```http
 Content-Location: https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 ## Check status of the export job
 
@@ -75,15 +83,16 @@ Export jobs are asynchronous. While the job is still running, the same URL retur
 
 **Example cURL command** (use the URL directly from `Content-Location`)
 
-{% capture snippet %}
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}' \
      -H "Authorization: Bearer $BEARER_TOKEN"
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
  "transactionTime": "2026-04-28T21:07:46.876+00:00",
  "request": "https://sandbox.dpc.cms.gov/api/v3/Group/64d0cd85-7767-425a-a3b8-dcc9bdfd5402/$export",
@@ -117,8 +126,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}' \
    }
  ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 Each `output` item contains a `count` (the number of records in the NDJSON file) and a checksum/length for integrity verification. The `error` array (empty when there are no errors) lists URLs to NDJSON files containing per-resource [OperationOutcome](http://hl7.org/fhir/STU3/operationoutcome.html) failures.
 
@@ -130,24 +140,28 @@ Fetch each URL in `output[].url` with your bearer token to download an [NDJSON](
 
 **Example request**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```http
 GET https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept-Encoding: gzip' \
      --compressed
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
  "status":"active",
  "diagnosis":[
@@ -400,5 +414,6 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}' \
    }
  ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>

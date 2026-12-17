@@ -29,17 +29,20 @@ The `$submit` operation lets you upload a bundle of practitioner resources in a 
 
 **Example request**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```http
 POST /api/v3/Practitioner/$submit
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
+
+```bash
 curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner/$submit' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json' \
      -H 'Content-Type: application/fhir+json' \
      -d @practitioner_bundle.json
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
