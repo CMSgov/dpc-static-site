@@ -15,7 +15,7 @@ $code-copy-icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0
 .shiki_code {
   position: relative;
   margin: units(2) 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background-color: $code-block-bg;
   border: 1px solid $code-block-border;
   max-width: 100%;
@@ -43,8 +43,8 @@ $code-copy-icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0
 
   [data-copy-btn] {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 8px;
+    right: 8px;
     z-index: 3;
     width: 40px;
     height: 40px;
