@@ -25,27 +25,22 @@ The `_since` parameter lets you filter for claims data last updated after a spec
     <div class="usa-alert__body">
                 <p class="usa-alert__text text-bold">Requesting data from before 03/26/2026</p>
         <p class="usa-alert__text">The FHIR resources available using DPC were first created in March 2026. Regardless of the service date, no resources from DPC will have a lastUpdated date earlier than March 2026.</p>
-        <p>If you specify a date prior to 03/26/2026 with the _since parameter, your request will include a large amount of additional historical data for your enrollees. Your request using _since with a date on or later than 03/26/2026 will include resources marked with appropriate lastUpdated dates.</p>
+        <p>If you specify a date prior to 03/26/2026 with the _since parameter, your request will include a large amount of additional historical data for your patients. Your request using _since with a date on or later than 03/26/2026 will include resources marked with appropriate lastUpdated dates.</p>
     </div>
 </div>
 
 
-We recommend new model entities run an unfiltered request for all historical data before using _since subsequently for incremental exports of new data. You can use `transactionTime` from your most recent job as the specified date.
+We recommend running an unfiltered export for all historical data first, then using `_since` for incremental exports of new data. You can use `transactionTime` from your most recent job as the specified date.
 
 ### Using _since with /Group 
 
-Using `_since` with `/Group` will return resources updated after the date provided for existing enrollees and all resources for newly attributed enrollees. 
+Using `_since` with `/Group` returns resources updated after the date you provide, for every patient in the Group. The same date applies to all patients, including patients you recently added to the Group. To get the full history for patients you've just added, export without `_since`.
 
-This lets you retrieve all new claims data with a single request. If you don't apply `_since`, data as early as March 1, 2021 will be returned. 
-
-Newly attributed enrollees are those who’ve been assigned to your model entity since your last attribution date.
+If you leave out `_since`, the export returns all available data.
 
 #### Example request using _since with /Group
 
-The request below will return: 
-
-- Claims data last updated since July 1, 2026 for existing enrollees 
-- Claims data as far back as 2014 for all new enrollees attributed to your organization in the last month
+The request below returns Patient resources updated since July 1, 2026, for every patient in the Group.
 
 <div class="no-copy" markdown="1">
 
@@ -58,11 +53,10 @@ GET /api/v3/Group/{GROUP_ID}/$export?_type=Patient&_since=2026-07-01T08:00:00.00
 #### Example curl command using _since with /Group
 
 ```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
-    -H "Accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00' \
+     -H "Authorization: Bearer $BEARER_TOKEN" \
+     -H 'Accept: application/fhir+json' \
+     -H 'Prefer: respond-async'
 ```
 
 ## The _type parameter 
@@ -96,9 +90,8 @@ GET /api/v3/Group/{GROUP_ID}/$export?_type=ExplanationOfBenefit,Patient
 #### Example curl command using _type
 
 ```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/\$export?_type=ExplanationOfBenefit,Patient" \
-    -H "Accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export?_type=ExplanationOfBenefit,Patient' \
+     -H "Authorization: Bearer $BEARER_TOKEN" \
+     -H 'Accept: application/fhir+json' \
+     -H 'Prefer: respond-async'
 ```
