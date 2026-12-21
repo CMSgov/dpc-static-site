@@ -79,7 +79,12 @@ Content-Location: https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}
 
 {% include alert.html variant="warning" text="Don't send <code>Accept: application/fhir+json</code> to the Jobs endpoint, it returns <code>406 Not Acceptable</code>. Either omit the <code>Accept</code> header or use <code>application/json</code>." classNames="measure-6" %}
 
-Export jobs are asynchronous. While the job is still running, the same URL returns `202 Accepted` with no body. When the job completes, it returns `200 OK` with a JSON body listing the output files.
+Export jobs are asynchronous, so you can poll the URL from the `Content-Location` header to find a job's status. You'll receive one of the following status codes:
+
+- `202 Accepted`: The job is still running. The response returns no body.
+- `200 OK`: The job is done. The response body returns a JSON manifest that lists the output files.
+- `500 Internal Server Error`: The job failed. The response body returns an [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) that describes the failure. Start a new export.
+- `502 Bad Gateway`: The job status is temporarily unavailable. Retry the request later.
 
 **Example cURL command** (use the URL directly from `Content-Location`)
 
@@ -88,49 +93,56 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}' \
      -H "Authorization: Bearer $BEARER_TOKEN"
 ```
 
-**Example response**
+**Example `200 OK` response**
 
 <div class="no-copy" markdown="1">
 
 ```json
 {
- "transactionTime": "2026-04-28T21:07:46.876+00:00",
- "request": "https://sandbox.dpc.cms.gov/api/v3/Group/64d0cd85-7767-425a-a3b8-dcc9bdfd5402/$export",
- "requiresAccessToken": true,
- "output": [
-   {
-     "type": "ExplanationOfBenefit",
-     "url": "https://sandbox.dpc.cms.gov/api/v3/Data/06abfdd3-dc05-43aa-b07a-361651576c3b-0.explanationofbenefit.ndjson",
-     "count": 45,
-     "extension": [
-       {
-         "url": "https://dpc.cms.gov/checksum",
-         "valueString": "sha256:39d130b14dab19ffde88b577b8e422839ba6471426be10405431c2c3fd4cab83"
-       },
-       {
-         "url": "https://dpc.cms.gov/file_length",
-         "valueDecimal": 14692
-       }
-     ]
-   }
- ],
- "error": [],
- "extension": [
-   {
-     "url": "https://dpc.cms.gov/submit_time",
-     "valueDateTime": "2026-04-28T21:07:46.876+00:00"
-   },
-   {
-     "url": "https://dpc.cms.gov/complete_time",
-     "valueDateTime": "2026-04-28T21:07:47.488+00:00"
-   }
- ]
+  "transactionTime": "2026-04-28T21:07:46.876+00:00",
+  "request": "https://sandbox.dpc.cms.gov/api/v3/Group/64d0cd85-7767-425a-a3b8-dcc9bdfd5402/$export",
+  "requiresAccessToken": true,
+  "output": [
+    {
+      "type": "ExplanationOfBenefit",
+      "url": "https://sandbox.dpc.cms.gov/api/v3/Data/{JOB_ID}/{FILE_NAME}.ndjson",
+      "count": 0,
+      "extension": []
+    }
+  ],
+  "error": []
 }
 ```
 
 </div>
 
-Each `output` item contains a `count` (the number of records in the NDJSON file) and a checksum/length for integrity verification. The `error` array (empty when there are no errors) lists URLs to NDJSON files containing per-resource [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) failures.
+Each `output` entry has a `type` and a `url` for one NDJSON file. Use each `url` exactly as given, instead of building file URLs yourself.
+
+### Job errors
+
+If any resources failed to export, the `error` array has one entry. Its `count` is the number of errors, and its `url` points to `/Jobs/{JOB_ID}/OperationOutcome`.
+
+<div class="no-copy" markdown="1">
+
+```json
+"error": [
+  {
+    "type": "OperationOutcome",
+    "url": "https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}/OperationOutcome",
+    "count": 2,
+    "extension": []
+  }
+]
+```
+
+</div>
+
+Request that URL to get all of the job's errors in a single [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html), with one `issue` per error.
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}/OperationOutcome' \
+     -H "Authorization: Bearer $BEARER_TOKEN"
+```
 
 ## Retrieve the NDJSON output file(s)
 
@@ -143,7 +155,7 @@ Fetch each URL in `output[].url` with your bearer token to download an [NDJSON](
 <div class="no-copy" markdown="1">
 
 ```http
-GET https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}
+GET https://sandbox.dpc.cms.gov/api/v3/Data/{JOB_ID}/{FILE_NAME}.ndjson
 ```
 
 </div>
@@ -151,7 +163,7 @@ GET https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}
 **Example cURL command**
 
 ```bash
-curl 'https://sandbox.dpc.cms.gov/api/v3/Data/{FILE_ID}' \
+curl 'https://sandbox.dpc.cms.gov/api/v3/Data/{JOB_ID}/{FILE_NAME}.ndjson' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept-Encoding: gzip' \
      --compressed

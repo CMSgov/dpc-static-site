@@ -260,7 +260,7 @@ After your first full v3 export, use `transactionTime` from your last job as you
 - Errors are no longer NDJSON files. The `error` array points to `GET /api/v3/Jobs/{JOB_ID}/OperationOutcome`. That endpoint returns all of the job's errors in a single R4 OperationOutcome.
 - File names in `output[].url` follow a different pattern. Use the manifest URLs exactly as given, instead of building them manually.
 
-The `$export` request can also return `502 Bad Gateway` if the claims backend rejects the job. Retry the request with exponential backoff.
+The `$export` request can also return `502 Bad Gateway` if the claims backend rejects the job. Retry the request later.
 
 ## Getting help
 
