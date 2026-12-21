@@ -2,13 +2,13 @@
 layout: api-docs
 page_title: "Migrating to v3"
 seo_title: "Migrating to v3"
-description: "Breaking changes and step-by-step instructions for migrating to DPC API v3."
+description: "Changes from v1 and step-by-step instructions for migrating to DPC API v3."
 in-page-nav: true
 ---
 
 # {{ page.page_title }}
 
-DPC API v3 introduces some breaking changes from v1. This guide will help you understand and implement the necessary updates to your integration. 
+DPC API v3 introduces some major changes from v1 to align with current healthcare data standards. This guide covers what's new in v3 and how to update your integration.
 
 All v3 resources use [HL7® FHIR® R4](https://hl7.org/fhir/R4/). v1 used STU3, so you may need to update how you parse resources.
 
@@ -18,14 +18,14 @@ All v3 resources use [HL7® FHIR® R4](https://hl7.org/fhir/R4/). v1 used STU3, 
 - [Change the JWT `aud` claim](#the-jwt-aud-claim-changes) to the v3 token URL.
 - [Rebuild your `X-Provenance` header](#the-x-provenance-header-uses-the-r4-provenance-shape) in R4 format.
 - [Rename `$add` and `$remove`](#add-and-remove-are-renamed-to-member-add-and-member-remove) to `$member-add` and `$member-remove`.
-- [Replace `/Patient/{PATIENT_ID}/$everything` and `/Patient/{PATIENT_ID}/$export`](#single-patient-operations-are-removed) with a Group export.
+- [Replace `/Patient/{PATIENT_ID}/$everything` and `/Patient/{PATIENT_ID}/$export`](#group-export-replaces-single-patient-operations) with a Group export.
 - [Update your parsers](#claims-data-uses-r4-and-carin-blue-button) for R4 and CARIN Blue Button resources.
 - [Stop matching on FHIR resource IDs](#resource-ids-dont-carry-over-from-v1). Match on MBI and claim control number instead.
 - [Check your `_since` logic](#_since-has-a-new-date-floor) for the new date floor.
 - [Update job status handling](#job-status-responses-are-simpler) for the new response format.
 - Run a full, unfiltered v3 export once to rebuild your local history.
 
-## Breaking changes
+## What changed
 
 ### Base URL changes from /api/v1 to /api/v3
 
@@ -78,11 +78,11 @@ The `aud` claim in the JWT you sign to get a bearer token must point to the v3 t
 
 ### The X-Provenance header uses the R4 Provenance shape
 
-Requests that create or change a Group still require an [`X-Provenance` attestation header]({{ '/api-documentation/attribution/attestation.html#build-the-x-provenance-header' | relative_url }}). In v3, the Provenance Resource in that header must be valid R4. Update the following three fields:
+Requests that create or change a Group still require an [X-Provenance attestation header]({{ '/api-documentation/attribution/attestation.html#build-the-x-provenance-header' | relative_url }}). Update the following three fields:
 
-- `reason` is a list of CodeableConcepts, so each code moves inside a `coding` array.
-- `agent.whoReference` is renamed `agent.who`.
-- `agent.onBehalfOfReference` is renamed `agent.onBehalfOf`.
+- `reason` is a list of [CodeableConcepts](https://www.hl7.org/fhir/uv/phd/STU1/CodeableConcepts.html), so each code moves inside a `coding` array.
+- `agent.whoReference` becomes `agent.who`.
+- `agent.onBehalfOfReference` becomes `agent.onBehalfOf`.
 
 <div class="no-copy" markdown="1">
 
@@ -153,7 +153,7 @@ The Group membership operations use the names from the [Da Vinci Member Attribut
 
 </div>
 
-### Single-patient operations are removed
+### Group export replaces single-patient operations
 
 v3 has no direct equivalent for `/Patient/{PATIENT_ID}/$everything` or `/Patient/{PATIENT_ID}/$export`. All claims data now comes from `/Group/{GROUP_ID}/$export`.
 
