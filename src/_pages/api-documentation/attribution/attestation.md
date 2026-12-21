@@ -16,10 +16,10 @@ The Group Resource is the FHIR object representing a practitioner's roster of at
 
 At a minimum, each attestation must include:
 
-- `recorded`: An ISO 8601 timestamp for when the attestation was made. (e.g., YYYY-MM-DDThh:mm:ssZ)
+- `recorded`: When the attestation was made, in [FHIR instant format](https://hl7.org/fhir/R4/datatypes.html#instant).
 - `reason`: Why the attestation is being submitted. Only `http://hl7.org/fhir/v3/ActReason#TREAT` is currently supported.
-- `agent.whoReference`: A reference to the Organization making the attestation, in the form `Organization/{ORGANIZATION_ID}`.
-- `agent.onBehalfOfReference`: A reference to the Practitioner the attestation is on behalf of, in the form `Practitioner/{PRACTITIONER_ID}`.
+- `agent.who`: A reference to the Organization making the attestation, written as `Organization/{ORGANIZATION_ID}`.
+- `agent.onBehalfOf`: A reference to the Practitioner the attestation is on behalf of, written as `Practitioner/{PRACTITIONER_ID}`.
 
 ## Attestation workflow
 
@@ -148,11 +148,15 @@ Combine the Organization ID from the [Organization response](#locate-your-organi
       "https://dpc.cms.gov/api/v3/StructureDefinition/dpc-profile-attestation"
     ]
   },
-  "recorded": "{TIMESTAMP}",
+  "recorded": "{RECORDED_DATETIME}",
   "reason": [
     {
-      "system": "http://hl7.org/fhir/v3/ActReason",
-      "code": "TREAT"
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/v3/ActReason",
+          "code": "TREAT"
+        }
+      ]
     }
   ],
   "agent": [
@@ -167,10 +171,10 @@ Combine the Organization ID from the [Organization response](#locate-your-organi
           ]
         }
       ],
-      "whoReference": {
+      "who": {
         "reference": "Organization/{ORGANIZATION_ID}"
       },
-      "onBehalfOfReference": {
+      "onBehalfOf": {
         "reference": "Practitioner/{PRACTITIONER_ID}"
       }
     }
@@ -180,7 +184,7 @@ Combine the Organization ID from the [Organization response](#locate-your-organi
 
 Replace the placeholders before sending:
 
-- `{TIMESTAMP}`: an ISO 8601 timestamp for when the attestation is being made.
+- `{RECORDED_DATETIME}`: when the attestation is being made, in [FHIR instant format](https://hl7.org/fhir/R4/datatypes.html#instant).
 - `{ORGANIZATION_ID}`: the `id` of the Organization Resource in your response.
 - `{PRACTITIONER_ID}`: the `id` of the Practitioner Resource you want to attest for.
 
