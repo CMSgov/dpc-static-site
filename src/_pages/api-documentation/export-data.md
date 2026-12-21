@@ -12,7 +12,7 @@ in-page-nav: true
 
 The`/Group/$export` operation is how you export bulk claims data from the DPC API. It returns [Patient, Coverage, and Explanation of Benefit data]({{ "/dpc-data.html" | relative_url }}) asynchronously.
 
-Details on the FHIR bulk data operations can be found in the [FHIR Bulk Data Specification](https://build.fhir.org/ig/HL7/bulk-data/OperationDefinition-group-export.html). 
+Details on the FHIR bulk data operations can be found in the [FHIR Bulk Data Specification](https://hl7.org/fhir/uv/bulkdata/STU2/OperationDefinition-group-export.html). 
 
 ### Filtering data with _type and _since
 
