@@ -1,6 +1,6 @@
 ---
 layout: api-docs
-page_title: "Export CMS Claims Data"
+page_title: "Export Claims Data"
 seo_title: ""
 description: "Use the /Group/$export operation to asynchronously export Patient, Coverage, and Explanation of Benefit data in bulk from the DPC API."
 in-page-nav: true
@@ -93,7 +93,7 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Jobs/{JOB_ID}' \
      -H "Authorization: Bearer $BEARER_TOKEN"
 ```
 
-**Example `200 OK` response**
+**Example response** (`200 OK`)
 
 <div class="no-copy" markdown="1">
 
