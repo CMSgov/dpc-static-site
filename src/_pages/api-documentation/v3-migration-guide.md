@@ -243,13 +243,6 @@ Since your first full v3 export will return all historical data, it may be large
 
 After your first full v3 export, use `transactionTime` from your last job as your next `_since` value.
 
-### Export returns fully adjudicated claims
-
-`/Group/{GROUP_ID}/$export` returns ExplanationOfBenefit resources for fully adjudicated claims from:
-
-- `NationalClaimsHistory`: Part A and Part B claims
-- `DDPS`: Part D prescription drug events
-
 ### Job status responses are simpler
 
 `GET /api/v3/Jobs/{JOB_ID}` still returns `202 Accepted` while a job runs and `200 OK` with a manifest when it's done. Other parts of the response have changed:
