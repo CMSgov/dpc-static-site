@@ -2,16 +2,15 @@
 layout: api-docs
 page_title: "How to Filter Claims Data"
 seo_title: "How to Filter Claims Data"
-description: "Learn how to filter Medicare claims data requests using the _since, _type, and _typeFilter parameters."
+description: "Learn how to filter Medicare claims data requests using the _since and _type parameters."
 in-page-nav: true
 ---
 
 # {{ page.page_title }}
 
-DPC offers 3 query parameters to filter or specify the resources returned:
+DPC offers several query parameters to filter or specify the resources returned:
 - **_since:** applies a date boundary to your request
 - **_type:** limits your request to 1 or more specific resource types
-- **_typeFilter:** limits your request to resources matching the provided criteria
 
 Use parameters in the sandbox or production environment to speed up download times and reduce file size.
 
@@ -27,7 +26,6 @@ The `_since` parameter lets you filter for claims data last updated after a spec
                 <p class="usa-alert__text text-bold">Requesting data from before 03/26/2026</p>
         <p class="usa-alert__text">The FHIR resources available using DPC were first created in March 2026. Regardless of the service date, no resources from DPC will have a lastUpdated date earlier than March 2026.</p>
         <p>If you specify a date prior to 03/26/2026 with the _since parameter, your request will include a large amount of additional historical data for your enrollees. Your request using _since with a date on or later than 03/26/2026 will include resources marked with appropriate lastUpdated dates.</p>
-        <p>If you wish to filter claims based on the date of service, use the _typeFilter parameter with service-date in your request.</p>
     </div>
 </div>
 
@@ -131,50 +129,6 @@ GET /api/v3/Group/all/$export?_type=ExplanationOfBenefit,Patient
 
 ```bash
 curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=ExplanationOfBenefit,Patient" \
-    -H "Accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
-```
-
-## The _typeFilter parameter
-
-The `_typeFilter` parameter lets you use resource metadata to create finer-grained filtering criteria. DPC will only return claims data that meets the specified criteria provided as a URL Encoded FHIR REST API query.
-
-### Using _typeFilter
-
-Currently, `_typeFilter` supports queries using the `_tag`, `outcome`, and `service-date` search parameters for the ExplanationOfBenefit resource:
-
-- **_tag:**  filters the export based on the `meta.tag` element. Pass a full token as `<system>|<code>`.
-  * Supported codes in the `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type` system are:
-    - `SharedSystem`
-    - `NationalClaimsHistory`
-    - `DDPS`
-  - If you do not specify a System-Type `_tag` filter, the export will include only `NationalClaimsHistory` and `DDPS` claims by default.
-
-- **outcome:** filters the export based on the processing status of the claim. The two values for this param, `partial` and `complete`, represent the "Partially Adjudicated" and "Fully Adjudicated" claim statuses.
-
-- **service-date:** filters the export based on the claim's service date. The service date is the date that the care occurred within a billable period. This is a FHIR date param format (ex. `gt2026-01-14`)
-
-
-#### Example request using _typeFilter
-
-The request below will return:
-- All Patient and Coverage resources
-- ExplanationOfBenefit resources of fully adjudicated claims only
-
-<div class="no-copy" markdown="1">
-
-```http
-GET /api/v3/Group/all/$export?_typeFilter=ExplanationOfBenefit%3Foutcome%3Dcomplete
-```
-
-</div>
-
-#### Example curl command using _typeFilter
-
-```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_typeFilter=ExplanationOfBenefit%3Foutcome%3Dcomplete" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
