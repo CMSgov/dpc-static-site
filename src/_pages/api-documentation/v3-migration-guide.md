@@ -69,7 +69,7 @@ The `aud` claim in the JWT you sign to get a bearer token must point to the v3 t
     "sub": "{CLIENT_TOKEN}",
 -   "aud": "https://prod.dpc.cms.gov/api/v1/Token/auth",
 +   "aud": "https://prod.dpc.cms.gov/api/v3/Token/auth",
-    "exp": {EXPIRATION_TIMESTAMP},
+    "exp": {EXPIRATION_UNIX_TIME},
     "jti": "{JWT_ID}"
   }
 ```
@@ -95,7 +95,7 @@ Requests that create or change a Group still require an [`X-Provenance` attestat
 +       "https://dpc.cms.gov/api/v3/StructureDefinition/dpc-profile-attestation"
       ]
     },
-    "recorded": "{TIMESTAMP}",
+    "recorded": "{RECORDED_DATETIME}",
     "reason": [
 -     {
 -       "system": "http://hl7.org/fhir/v3/ActReason",

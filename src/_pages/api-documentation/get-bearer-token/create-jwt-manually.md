@@ -34,7 +34,7 @@ The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting 
   "iss": "{CLIENT_TOKEN}",
   "sub": "{CLIENT_TOKEN}",
   "aud": "https://sandbox.dpc.cms.gov/api/v3/Token/auth",
-  "exp": {EXPIRATION_TIMESTAMP},
+  "exp": {EXPIRATION_UNIX_TIME},
   "jti": "{JWT_ID}"
 }
 ```
@@ -44,7 +44,7 @@ The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting 
 
 {% capture alertContent %}
 <ul class="padding-left-0">
-  <li><code class="language-plaintext highlighter-rouge">EXPIRATION_TIMESTAMP</code> is a Unix timestamp in seconds, not an ISO 8601 string. Cannot be more than 5 minutes in the future.</li>
+  <li><code class="language-plaintext highlighter-rouge">EXPIRATION_UNIX_TIME</code> is a Unix timestamp <b>in seconds</b>. It can't be more than 5 minutes in the future.</li>
   <li><code class="language-plaintext highlighter-rouge">JWT_ID</code> can be any string, but needs to be unique for every JWT you create.</li>
 </ul>
 {% endcapture %}
