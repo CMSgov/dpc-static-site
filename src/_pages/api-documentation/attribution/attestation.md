@@ -448,14 +448,14 @@ To identify patients with expired attributions, evaluate the response for member
 
 ## Add patients to a group
 
-Use the `$add` operation to add new patients to a group.
+Use the `$member-add` operation to add new patients to a group.
 
 **Example request**
 
 <div class="no-copy" markdown="1">
 
 ```http
-POST /api/v3/Group/{GROUP_ID}/$add
+POST /api/v3/Group/{GROUP_ID}/$member-add
 ```
 
 </div>
@@ -501,7 +501,7 @@ When adding patients to a group, the body must include the same `characteristic`
 **Example cURL command**
 
 ```bash
-curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$add' \
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$member-add' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json' \
     -H 'Content-Type: application/fhir+json' \
@@ -558,21 +558,21 @@ curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$add' \
 
 ## Remove patients from a group
 
-Use a custom `$remove` operation on the `/Group` endpoint to remove a patient from a group. The patient stays in the `member` array but their `inactive` flag is set to `true` and their `period.end` is set to the time of the request. They will not be included in subsequent exports.
+Use the `$member-remove` operation on the `/Group` endpoint to remove a patient from a group. The patient stays in the `member` array but their `inactive` flag is set to `true` and their `period.end` is set to the time of the request. They will not be included in subsequent exports.
 
 **Example request**
 
 <div class="no-copy" markdown="1">
 
 ```http
-POST /api/v3/Group/{GROUP_ID}/$remove
+POST /api/v3/Group/{GROUP_ID}/$member-remove
 ```
 
 </div>
 
 **Example `group_removal.json` request body**
 
-Like `$add`, the body must include the practitioner `characteristic`.
+Like `$member-add`, the body must include the practitioner `characteristic`.
 
 ```json
 {
@@ -611,7 +611,7 @@ Like `$add`, the body must include the practitioner `characteristic`.
 **Example cURL command**
 
 ```bash
-curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$remove' \
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$member-remove' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json' \
     -H 'Content-Type: application/fhir+json' \
@@ -683,7 +683,7 @@ You can submit a Group Resource which overwrites the existing group with members
 
 {% include alert.html variant="warning" text="This endpoint does not merge with the existing membership state, but replaces it instead." classNames="measure-6" %}
 
-Patients in the existing group that you omit from the `PUT` body are not deleted, they're retained in the response with `inactive: true` and a shortened `period.end`, just like an explicit `$remove`. Filter by `inactive: false` on subsequent reads to get only currently-attributed patients.
+Patients in the existing group that you omit from the `PUT` body are not deleted, they're retained in the response with `inactive: true` and a shortened `period.end`, just like an explicit `$member-remove`. Filter by `inactive: false` on subsequent reads to get only currently-attributed patients.
 
 **Example request**
 
