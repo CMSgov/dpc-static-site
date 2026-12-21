@@ -32,45 +32,13 @@ The `_since` parameter lets you filter for claims data last updated after a spec
 
 We recommend new model entities run an unfiltered request for all historical data before using _since subsequently for incremental exports of new data. You can use `transactionTime` from your most recent job as the specified date.
 
-The `_since` parameter can be used with `/Group` or `/Patient`, but each endpoint will return data for newly attributed enrollees differently.
-
-### Using _since with /Patient 
-
-Using `_since` with `/Patient` will return resources updated after the date provided for existing and newly attributed enrollees. 
-
-Newly attributed enrollees are those who’ve been assigned to your model entity since your last attribution date. If you don’t apply `_since`, BCDA will return data as early as March 1, 2021.
-
-#### Example request using _since with /Patient
-
-<!-- snippet -->
-
-<div class="no-copy" markdown="1">
-
-```http
-GET /api/v3/Patient/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
-```
-
-</div>
-
-#### Example curl command using _since with /Patient
-
-This command combines the `GET` request and request header. The dollar sign `$` before `export` in the URL indicates the endpoint is an action, not a resource.
-
-<!-- snippet -->
-
-```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Patient/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
-    -H "Accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
-```
-
 ### Using _since with /Group 
 
 Using `_since` with `/Group` will return resources updated after the date provided for existing enrollees and all resources for newly attributed enrollees. 
 
 This lets you retrieve all new claims data with a single request. If you don't apply `_since`, data as early as March 1, 2021 will be returned. 
+
+Newly attributed enrollees are those who’ve been assigned to your model entity since your last attribution date.
 
 #### Example request using _since with /Group
 
@@ -82,7 +50,7 @@ The request below will return:
 <div class="no-copy" markdown="1">
 
 ```http
-GET /api/v3/Group/all/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
+GET /api/v3/Group/{GROUP_ID}/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
 ```
 
 </div>
@@ -90,7 +58,7 @@ GET /api/v3/Group/all/$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00
 #### Example curl command using _since with /Group
 
 ```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
+curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/\$export?_type=Patient&_since=2026-07-01T08:00:00.000-05:00" \
     -H "Accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
@@ -99,7 +67,7 @@ curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=Patient
 
 ## The _type parameter 
 
-The `_type` parameter lets you specify which resource types you'd like returned. Otherwise, making a `GET` request to start a job with the `/Group` or `/Patient` endpoint will return all resource types.
+The `_type` parameter lets you specify which resource types you'd like returned. Otherwise, making a `GET` request to start a job with the `/Group` endpoint will return all resource types.
 
 ### Using _type
 
@@ -110,7 +78,7 @@ You'll need to use commas when specifying multiple resource types. The examples 
 <div class="no-copy" markdown="1">
 
 ```http
-GET /api/v3/Group/all/$export?_type=Patient
+GET /api/v3/Group/{GROUP_ID}/$export?_type=Patient
 ```
 
 </div>
@@ -120,7 +88,7 @@ GET /api/v3/Group/all/$export?_type=Patient
 <div class="no-copy" markdown="1">
 
 ```http
-GET /api/v3/Group/all/$export?_type=ExplanationOfBenefit,Patient
+GET /api/v3/Group/{GROUP_ID}/$export?_type=ExplanationOfBenefit,Patient
 ```
 
 </div>
@@ -128,68 +96,8 @@ GET /api/v3/Group/all/$export?_type=ExplanationOfBenefit,Patient
 #### Example curl command using _type
 
 ```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/all/\$export?_type=ExplanationOfBenefit,Patient" \
+curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/\$export?_type=ExplanationOfBenefit,Patient" \
     -H "Accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
-```
-
-## The runout identifier
-
-The `runout` identifier lets you request runouts data for enrollees attributed to your model entity the previous year, but not the current year. Claims data returned will have a service date no later than December 31 of the previous year.
-
-### Using the `runout` identifier
-
-#### Example request for 1 resource type using `runout`
-
-<div class="no-copy" markdown="1">
-
-```http
-GET /api/v3/Group/runout/$export?_type=Patient
-```
-
-</div>
-
-```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export?_type=Patient" \
-    -H "accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
-```
-
-#### Example request for 2 resource types using `runout` 
-
-<div class="no-copy" markdown="1">
-
-```http
-GET /api/v3/Group/runout/$export?_type=ExplanationOfBenefit,Patient
-```
-
-</div>
-
-```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export?_type=ExplanationOfBenefit,Patient" \
-    -H "accept: application/fhir+json" \
-    -H "Prefer: respond-async" \
-    -H "Authorization: Bearer {bearer_token}" \
-    -i
-```
-
-#### Request for all resources using `runout`
-
-<div class="no-copy" markdown="1">
-
-```http
-GET /api/v3/Group/runout/$export
-```
-
-</div>
-
-```bash
-curl -X GET "https://sandbox.dpc.cms.gov/api/v3/Group/runout/\$export" \
-    -H "accept: application/fhir+json" \
     -H "Prefer: respond-async" \
     -H "Authorization: Bearer {bearer_token}" \
     -i
