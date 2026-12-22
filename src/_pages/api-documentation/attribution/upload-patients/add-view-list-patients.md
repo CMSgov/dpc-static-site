@@ -12,22 +12,28 @@ in-page-nav: true
 The `GET` `/Patient` operation retrieves a single Patient Resource by supplying an MBI. 
 
 **Example request**
-{% capture snippet %}
-GET /api/v1/Patient?identifier={PATIENT_MBI}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Patient?identifier={PATIENT_MBI}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Patient?identifier={PATIENT_MBI}' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Patient?identifier={PATIENT_MBI}' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "searchset",
@@ -40,7 +46,7 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Patient?identifier={PATIENT_MBI}' \
         "meta": {
           "lastUpdated": "2020-06-12T15:39:42.834+00:00",
           "profile": [
-            "https://dpc.cms.gov/api/v1/StructureDefinition/dpc-profile-patient"
+            "https://dpc.cms.gov/api/v3/StructureDefinition/dpc-profile-patient"
           ]
         },
         "identifier": [
@@ -66,23 +72,28 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Patient?identifier={PATIENT_MBI}' \
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## List all patients
 
 The `GET` `/Patient` operation lets you retrieve a bundle of Patient Resources.
 
 **Example request**
-{% capture snippet %}
-GET /api/v1/Patient
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Patient
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Patient' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Patient' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```

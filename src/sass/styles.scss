@@ -1,6 +1,9 @@
 @forward "uswds-theme";
 @forward "uswds";
 @forward "uswds-theme-custom-styles";
+@forward "shiki";
+
+@use "uswds-core" as *;
 
 @media (min-width: 64em) {
   .usa-header--basic .usa-nav {
@@ -26,18 +29,19 @@ main h6 {
   z-index: 1;
 }
 
-.usa-prose code:not(.highlight code) {
+.usa-prose code:not(.highlight code):not(.shiki code) {
   background-color: transparent;
   padding: 0;
   word-wrap: normal;
 }
 
 // Red applies only outside links so <code> in <a> inherits the link color.
-.usa-prose code:not(.highlight code):not(a code) {
+.usa-prose code:not(.highlight code):not(.shiki code):not(a code) {
   background-color: #f0f0f0;
   padding: .125rem .25rem;
   word-wrap: break-word;
   color: #B9323F;
+  font-family: family('mono');
 }
 
 // Adding this manually, rather than enabling all desktop-lg utilities

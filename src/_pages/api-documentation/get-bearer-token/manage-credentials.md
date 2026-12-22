@@ -28,24 +28,31 @@ The `/Token` endpoint accepts two (optional) query parameters:
 2. `expiration` (sets a custom expiration for the client_token)
 
 **Example request**
-{% capture snippet %}
-POST /api/v1/Token
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+POST /api/v3/Token
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Token?label={TOKEN_LABEL}&expiration={EXPIRATION_DATETIME}' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Token?label={TOKEN_LABEL}&expiration={EXPIRATION_DATETIME}' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/json' \
     -H 'Content-Type: application/json' \
     -X POST \
     -d ''
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```json
 {
   "id": "3c308f6e-0223-42f8-80c2-cab242d68afc",
   "tokenType": "MACAROON",
@@ -54,8 +61,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Token?label={TOKEN_LABEL}&expiration={E
   "expiresAt": "2020-11-04T11:49:55.095-05:00",
   "token": "{CLIENT_TOKEN}"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## List all client tokens
 
@@ -63,22 +71,28 @@ Make a `GET` request to the `/Token` endpoint to list all the client tokens regi
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Token
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Token
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Token' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Token' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/json' \
     -H 'Content-Type: application/json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```json
 {
   "created_at": "2019-11-04T11:49:55.126-05:00",
   "count": 3,
@@ -99,29 +113,33 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Token' \
     }
   ]
 }
+```
 
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+</div>
 
 ## Delete client tokens
 
 You may want to delete a client token if a Health IT implementer no longer exists or needs access to the API.
 
 **Example request**
-{% capture snippet %}
-DELETE /api/v1/Token/{TOKEN_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+DELETE /api/v3/Token/{TOKEN_ID}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Token/{TOKEN_ID}' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Token/{TOKEN_ID}' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/json' \
     -H 'Content-Type: application/json' \
     -X DELETE
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 ## List all public keys
 
@@ -129,23 +147,28 @@ Make a `GET` request to the `/Key` endpoint to list all the public keys register
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Key
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Key
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Key' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Key' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/json' \
     -H 'Content-Type: application/json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "created_at": "2019-11-04T13:16:29.008-05:00",
   "count": 1,
@@ -158,8 +181,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Key' \
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Get a specific public key
 
@@ -167,32 +191,37 @@ Make a `GET` request to `/Key/{PUBLIC_KEY_ID}`.
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Key/{PUBLIC_KEY_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Key/{PUBLIC_KEY_ID}
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Key/{PUBLIC_KEY_ID}' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Key/{PUBLIC_KEY_ID}' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/json' \
     -H 'Content-Type: application/json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "id": "b296f9d2-1aae-4c59-b6c7-c759b9db5226",
   "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmyI+y8vAAFcV4deNdyKC\nH16ZPU7tgwnUzvtEYOp6s0DFjzgaqWmYZd/CNlb1psi+J0ChtcL9+Cx3v+HwDqVx\nToQrEqJ8hMavtXnxm2jPoRaxmbIGjHZ6jfyMot5+CdP8Vr5o9G2WIUgzjhFwMEXh\nlYg97uZadLLVKVXYTl4HtluVX5y7p1Wh4vkyJFBiqrX7qAJXvr6PK7OUeZDeVsse\nOMm33VwgbQSGRw7yWNOw+H/RbpGQkAUtHvGYvo/qLeb+iJsF2zBtjnkTmk5I8Vlo\n4xzbqaoqZqsHp4NgCw+bq0Y6AWLE2yUYi/DOatOdIBfLxlpf/FAY3f5FbNjISUuL\nmwIDAQAB\n-----END PUBLIC KEY-----\n",
   "createdAt": "2019-11-04T13:16:29.008-05:00",
   "label": "my-test-key"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Delete public keys
 
@@ -200,28 +229,33 @@ Public keys can be removed by sending a `DELETE` request to the `/Key/{PUBLIC_KE
 
 **Example request**
 
-{% capture snippet %}
-DELETE /api/v1/Key/{PUBLIC_KEY_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+DELETE /api/v3/Key/{PUBLIC_KEY_ID}
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Key/{PUBLIC_KEY_ID}' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Key/{PUBLIC_KEY_ID}' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/json' \
      -H 'Content-Type: application/json' \
      -X DELETE
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 On success, the API returns `200 OK` with an empty body.
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```http
 200 OK
 content-length: 0
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+```
+
+</div>

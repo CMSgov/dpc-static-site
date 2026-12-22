@@ -8,7 +8,7 @@ in-page-nav: true
 
 # {{ page.page_title }}
 
-CMS requires practitioners to attest that they have a treatment-related relationship with every patient on Medicare whose data they’ll access with DPC. DPC enforces this by requiring an attestation (a [Provenance Resource](https://www.hl7.org/fhir/STU3/provenance.html) in the `X-Provenance` HTTP header) on any request that adds patients to a [Group Resource](https://www.hl7.org/fhir/STU3/group.html) (or "roster"). 
+CMS requires practitioners to attest that they have a treatment-related relationship with every patient on Medicare whose data they’ll access with DPC. DPC enforces this by requiring an attestation (a [Provenance Resource](https://www.hl7.org/fhir/R4/provenance.html) in the `X-Provenance` HTTP header) on any request that adds patients to a [Group Resource](https://www.hl7.org/fhir/R4/group.html) (or "roster"). 
 
 The Group Resource is the FHIR object representing a practitioner's roster of attributed patients.
 
@@ -16,10 +16,10 @@ The Group Resource is the FHIR object representing a practitioner's roster of at
 
 At a minimum, each attestation must include:
 
-- `recorded`: An ISO 8601 timestamp for when the attestation was made. (e.g., YYYY-MM-DDThh:mm:ssZ)
+- `recorded`: When the attestation was made, in [FHIR instant format](https://hl7.org/fhir/R4/datatypes.html#instant).
 - `reason`: Why the attestation is being submitted. Only `http://hl7.org/fhir/v3/ActReason#TREAT` is currently supported.
-- `agent.whoReference`: A reference to the Organization making the attestation, in the form `Organization/{ORGANIZATION_ID}`.
-- `agent.onBehalfOfReference`: A reference to the Practitioner the attestation is on behalf of, in the form `Practitioner/{PRACTITIONER_ID}`.
+- `agent.who`: A reference to the Organization making the attestation, written as `Organization/{ORGANIZATION_ID}`.
+- `agent.onBehalfOf`: A reference to the Practitioner the attestation is on behalf of, written as `Practitioner/{PRACTITIONER_ID}`.
 
 ## Attestation workflow
 
@@ -31,23 +31,27 @@ Log into the [DPC Sandbox](https://sandbox.dpc.cms.gov/users/sign_in) and locate
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Organization
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Organization
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Organization' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Organization' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "collection",
@@ -68,8 +72,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Organization' \
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ### Locate your Practitioner ID
 
@@ -77,23 +82,27 @@ Send a `GET` request to `/Practitioner` to retrieve a Bundle of Practitioner Res
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Practitioner
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Practitioner
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "searchset",
@@ -121,8 +130,9 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner' \
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ### Build the X-Provenance header
 
@@ -130,19 +140,23 @@ Combine the Organization ID from the [Organization response](#locate-your-organi
 
 **Provenance Resource template**
 
-{% capture snippet %}
+```json
 {
   "resourceType": "Provenance",
   "meta": {
     "profile": [
-      "https://dpc.cms.gov/api/v1/StructureDefinition/dpc-profile-attestation"
+      "https://dpc.cms.gov/api/v3/StructureDefinition/dpc-profile-attestation"
     ]
   },
-  "recorded": "{TIMESTAMP}",
+  "recorded": "{RECORDED_DATETIME}",
   "reason": [
     {
-      "system": "http://hl7.org/fhir/v3/ActReason",
-      "code": "TREAT"
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/v3/ActReason",
+          "code": "TREAT"
+        }
+      ]
     }
   ],
   "agent": [
@@ -157,21 +171,20 @@ Combine the Organization ID from the [Organization response](#locate-your-organi
           ]
         }
       ],
-      "whoReference": {
+      "who": {
         "reference": "Organization/{ORGANIZATION_ID}"
       },
-      "onBehalfOfReference": {
+      "onBehalfOf": {
         "reference": "Practitioner/{PRACTITIONER_ID}"
       }
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" can_copy=true %}
+```
 
 Replace the placeholders before sending:
 
-- `{TIMESTAMP}`: an ISO 8601 timestamp for when the attestation is being made.
+- `{RECORDED_DATETIME}`: when the attestation is being made, in [FHIR instant format](https://hl7.org/fhir/R4/datatypes.html#instant).
 - `{ORGANIZATION_ID}`: the `id` of the Organization Resource in your response.
 - `{PRACTITIONER_ID}`: the `id` of the Practitioner Resource you want to attest for.
 
@@ -179,17 +192,19 @@ Replace the placeholders before sending:
 
 HTTP headers can't contain newlines, so for this example you'll need to flatten the JSON to a single line before using it as the `X-Provenance` value. Save the JSON to `provenance.json` and strip whitespace with `tr`:
 
-{% capture snippet %}
+```bash
 X_PROVENANCE=$(cat provenance.json | tr -d '\n ')
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 With `X_PROVENANCE` set, reference it in the cURL header on requests that modify a Group Resource:
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```bash
 -H "X-Provenance: $X_PROVENANCE"
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" %}
+```
+
+</div>
 
 You'll use this header in the next steps when creating and modifying Group Resources.
 
@@ -208,14 +223,17 @@ You'll need to create a Group Resource to link a list of [registered patients]({
 
 **Example request**
 
-{% capture snippet %}
-POST /api/v1/Group
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+POST /api/v3/Group
+```
+
+</div>
 
 **Example `group.json` request body**
 
-{% capture snippet %}
+```json
 {
   "resourceType": "Group",
   "type": "person",
@@ -247,8 +265,7 @@ POST /api/v1/Group
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" can_copy=true %}
+```
 
 Replace the placeholders before sending:
 - `{PRACTITIONER_NPI}`: the provider’s NPI is found in the identifier element of the Practitioner Resource.
@@ -256,15 +273,14 @@ Replace the placeholders before sending:
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Group' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json' \
      -H 'Content-Type: application/fhir+json' \
      -H "X-Provenance: $X_PROVENANCE" \
      -d @group.json
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`201 Created`)
 
@@ -272,7 +288,9 @@ The Group Resource response includes `period` and `inactive` elements for each p
 
 When creating a group, DPC sets each member's `period.start` to the time of attribution and `period.end` to 90 days later.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402",
@@ -321,54 +339,62 @@ When creating a group, DPC sets each member's `period.start` to the time of attr
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 <!-- #### Common errors
 
 - **`500` with `Roster MUST have attributed Provider`** usually means a `Patient/...` reference is using an MBI instead of the patient's DPC FHIR `id`. The same error can also surface if you send `valueReference` instead of `valueCodeableConcept` for the practitioner.
-- **`403` with `Could not create a roster for this provider as they already have one`** means this practitioner already has a Group Resource. Either [locate the existing Group ID](#locate-your-group-id) and update it, or delete it first.
+- **`403` with `Could not create a roster for this provider as they already have one`** means this practitioner already has a Group Resource. Either [locate the existing Group ID](#locate-your-group-id) and update it, or [delete it](#delete-a-group) first.
 - **`401 Unauthorized` with a token that looks valid** is most often a truncated paste (the token is missing leading characters) or an expired token (5-minute TTL). -->
 
 ## Locate your Group ID
 
-You can only pull data for one practitioner's patient group at a time. Send a `GET` request to the `/Group` endpoint to retrieve the practitioner's [attribution group](https://hl7.org/fhir/STU3/group.html). Use their NPI number as a parameter.
+You can only pull data for one practitioner's patient group at a time. Send a `GET` request to the `/Group` endpoint to retrieve the practitioner's [attribution group](https://hl7.org/fhir/R4/group.html). Use their NPI number as a parameter.
 
-The response will return a [Bundle](https://www.hl7.org/fhir/STU3/bundle.html) Resource which contains attribution groups for the given practitioner.
+The response will return a [Bundle](https://www.hl7.org/fhir/R4/bundle.html) Resource which contains attribution groups for the given practitioner.
 
 You can use the Group ID value of the returned resources to [initiate an export job]({{ "/api-documentation/export-data.html#initiating-an-export-job" | relative_url }}). Find your Group ID by referencing the `id` variable in your group's resource object.
 
 **Example Group Resource**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 "resource": {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 **Example request**
 
-{% capture snippet %}
-GET /api/v1/Group?characteristic-value=attributed-to%24{PRACTITIONER_NPI}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Group?characteristic-value=attributed-to%24{PRACTITIONER_NPI}
+```
+
+</div>
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Group?characteristic-value=attributed-to%24{PRACTITIONER_NPI}' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group?characteristic-value=attributed-to%24{PRACTITIONER_NPI}' \
      -H "Authorization: Bearer $BEARER_TOKEN" \
      -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
 To identify patients with expired attributions, evaluate the response for members whose `inactive` flag is `true` or whose `period.end` is more than 90 days in the past.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "searchset",
@@ -416,25 +442,29 @@ To identify patients with expired attributions, evaluate the response for member
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Add patients to a group
 
-Use the `$add` operation to add new patients to a group.
+Use the `$member-add` operation to add new patients to a group.
 
 **Example request**
 
-{% capture snippet %}
-POST /api/v1/Group/{GROUP_ID}/$add
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+POST /api/v3/Group/{GROUP_ID}/$member-add
+```
+
+</div>
 
 **Example `group_addition.json` request body**
 
 When adding patients to a group, the body must include the same `characteristic` array that was used when the group was created.
 
-{% capture snippet %}
+```json
 {
   "resourceType": "Group",
   "type": "person",
@@ -466,24 +496,24 @@ When adding patients to a group, the body must include the same `characteristic`
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" can_copy=true %}
+```
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$add' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$member-add' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json' \
     -H 'Content-Type: application/fhir+json' \
     -H "X-Provenance: $X_PROVENANCE" \
     -d @group_addition.json
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402",
@@ -522,25 +552,29 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$add' \
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Remove patients from a group
 
-Use a custom `$remove` operation on the `/Group` endpoint to remove a patient from a group. The patient stays in the `member` array but their `inactive` flag is set to `true` and their `period.end` is set to the time of the request. They will not be included in subsequent exports.
+Use the `$member-remove` operation on the `/Group` endpoint to remove a patient from a group. The patient stays in the `member` array but their `inactive` flag is set to `true` and their `period.end` is set to the time of the request. They will not be included in subsequent exports.
 
 **Example request**
 
-{% capture snippet %}
-POST /api/v1/Group/{GROUP_ID}/$remove
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+POST /api/v3/Group/{GROUP_ID}/$member-remove
+```
+
+</div>
 
 **Example `group_removal.json` request body**
 
-Like `$add`, the body must include the practitioner `characteristic`.
+Like `$member-add`, the body must include the practitioner `characteristic`.
 
-{% capture snippet %}
+```json
 {
   "resourceType": "Group",
   "type": "person",
@@ -572,25 +606,25 @@ Like `$add`, the body must include the practitioner `characteristic`.
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" can_copy=true %}
+```
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$remove' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$member-remove' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json' \
     -H 'Content-Type: application/fhir+json' \
     -d @group_removal.json
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
 The removed patient stays in `member` with `inactive: true` and `period.end` set to the request time.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402",
@@ -639,8 +673,9 @@ The removed patient stays in `member` with `inactive: true` and `period.end` set
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 ## Overwrite group membership
 
@@ -648,18 +683,21 @@ You can submit a Group Resource which overwrites the existing group with members
 
 {% include alert.html variant="warning" text="This endpoint does not merge with the existing membership state, but replaces it instead." classNames="measure-6" %}
 
-Patients in the existing group that you omit from the `PUT` body are not deleted, they're retained in the response with `inactive: true` and a shortened `period.end`, just like an explicit `$remove`. Filter by `inactive: false` on subsequent reads to get only currently-attributed patients.
+Patients in the existing group that you omit from the `PUT` body are not deleted, they're retained in the response with `inactive: true` and a shortened `period.end`, just like an explicit `$member-remove`. Filter by `inactive: false` on subsequent reads to get only currently-attributed patients.
 
 **Example request**
 
-{% capture snippet %}
-PUT /api/v1/Group/{GROUP_ID}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+<div class="no-copy" markdown="1">
+
+```http
+PUT /api/v3/Group/{GROUP_ID}
+```
+
+</div>
 
 **Example `updated_group.json` request body**
 
-{% capture snippet %}
+```json
 {
   "resourceType": "Group",
   "type": "person",
@@ -691,27 +729,27 @@ PUT /api/v1/Group/{GROUP_ID}
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" can_copy=true %}
+```
 
 **Example cURL command**
 
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Group/{GROUP_ID}' \
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}' \
     -H "Authorization: Bearer $BEARER_TOKEN" \
     -H 'Accept: application/fhir+json' \
     -H 'Content-Type: application/fhir+json' \
     -H "X-Provenance: $X_PROVENANCE" \
     -X PUT \
     -d @updated_group.json
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response** (`200 OK`)
 
 The response shows the group's full member history. Patients newly listed in the `PUT` body get a fresh 90-day `period`.
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Group",
   "id": "64d0cd85-7767-425a-a3b8-dcc9bdfd5402",
@@ -770,8 +808,36 @@ The response shows the group's full member history. Patients newly listed in the
     }
   ]
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
+
+## Delete a group
+
+Send a `DELETE` request to the `/Group/{GROUP_ID}` endpoint to permanently remove a practitioner's group. This is useful when a practitioner leaves your organization or when you need to recreate a practitioner's group from scratch. Each practitioner can only have one group.
+
+{% include alert.html variant="warning" text="Deleting a group can't be undone. Unlike removing patients or overwriting membership, the group and its member history are removed. You won't be able to use the Group ID to export data." classNames="measure-6" %}
+
+**Example request**
+
+<div class="no-copy" markdown="1">
+
+```http
+DELETE /api/v3/Group/{GROUP_ID}
+```
+
+</div>
+
+**Example cURL command**
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}' \
+    -H "Authorization: Bearer $BEARER_TOKEN" \
+    -H 'Accept: application/fhir+json' \
+    -X DELETE
+```
+
+On success, the API returns `200 OK` with an empty body. If the Group ID doesn't exist or belongs to another organization, the API returns `404 Not Found`.
 
 ## Attestation expiration
 

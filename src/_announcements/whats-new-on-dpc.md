@@ -21,7 +21,7 @@ The updated site includes 4 main sections, along with links to additional resour
 
 ### About (formerly “About the pilot”)
 
-Learn about the background and purpose of the DPC pilot program. Visit Announcements (formerly Updates) for the latest DPC news.
+Learn about the background and purpose of DPC. Visit Announcements (formerly Updates) for the latest DPC news.
 
 [Visit About]({{ '/about.html' | relative_url }})
 
@@ -33,7 +33,7 @@ Learn how to connect to realistic test claims data in the DPC sandbox.
 
 ### DPC Data
 
-Explore the types of Medicare data available through DPC. Review [HL7® FHIR® standard Resources](https://www.hl7.org/fhir/resourcelist.html) that standardize healthcare data for interoperability.
+Explore the types of Medicare data available through DPC. Review [HL7® FHIR® standard Resources](https://hl7.org/fhir/R4/resourcelist.html) that standardize healthcare data for interoperability.
 
 [Visit DPC Data]({{ '/dpc-data.html' | relative_url }})
 

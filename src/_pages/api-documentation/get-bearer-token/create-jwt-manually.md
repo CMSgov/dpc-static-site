@@ -14,30 +14,37 @@ Review these steps if you'd prefer to create a JWT manually without using the [J
 
 The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting up DPC sandbox credentials. See [Create a public key]({{ "/api-documentation/get-sandbox-credentials.html#3-create-a-public-key" | relative_url }}).
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "alg": "RS384",
   "kid": "{PUBLIC_KEY_ID}"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 **Example decoded payload**
-{% capture snippet %}
+
+<div class="no-copy" markdown="1">
+
+```json
 {
   "iss": "{CLIENT_TOKEN}",
   "sub": "{CLIENT_TOKEN}",
-  "aud": "https://sandbox.dpc.cms.gov/api/v1/Token/auth",
-  "exp": {EXPIRATION_TIMESTAMP},
+  "aud": "https://sandbox.dpc.cms.gov/api/v3/Token/auth",
+  "exp": {EXPIRATION_UNIX_TIME},
   "jti": "{JWT_ID}"
 }
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+```
+
+</div>
 
 
 {% capture alertContent %}
 <ul class="padding-left-0">
-  <li><code class="language-plaintext highlighter-rouge">EXPIRATION_TIMESTAMP</code> is a Unix timestamp in seconds, not an ISO 8601 string. Cannot be more than 5 minutes in the future.</li>
+  <li><code class="language-plaintext highlighter-rouge">EXPIRATION_UNIX_TIME</code> is a Unix timestamp <b>in seconds</b>. It can't be more than 5 minutes in the future.</li>
   <li><code class="language-plaintext highlighter-rouge">JWT_ID</code> can be any string, but needs to be unique for every JWT you create.</li>
 </ul>
 {% endcapture %}
@@ -49,18 +56,22 @@ The `PUBLIC_KEY_ID` shown in the example is the one you generated while setting 
 The `/Token/validate` endpoint lets you submit your Signed JWT for validation.
 
 **Example request**
-{% capture snippet %}
-POST /api/v1/Token/validate
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+POST /api/v3/Token/validate
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Token/validate' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Token/validate' \
     -H 'Accept: application/json' \
     -H 'Content-Type: text/plain' \
     -d '{SIGNED_JWT}'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 The API will return `200 OK` if the JWT is valid. If not it will return an error message.

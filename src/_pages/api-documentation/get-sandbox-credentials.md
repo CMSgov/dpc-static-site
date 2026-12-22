@@ -66,32 +66,37 @@ Public keys verify that bearer token requests come from an authorized applicatio
 
 Select **copy** on the DPC Sandbox site or copy the command invocation here:
 
-{% capture snippet %}openssl genrsa -out private.pem 4096{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```bash
+openssl genrsa -out private.pem 4096
+```
 
 #### 2. Generate a public key
 
 Select **copy** on the DPC Sandbox site or copy the command invocation here:
 
-{% capture snippet %}openssl rsa -in private.pem -outform PEM -pubout -out public.pem{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```bash
+openssl rsa -in private.pem -outform PEM -pubout -out public.pem
+```
 
 #### 3a. Download the snippet.txt file
 
-{% capture snippet %}curl -JLO 'https://raw.githubusercontent.com/CMSgov/dpc-app/main/dpc-web/public/snippet.txt'{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```bash
+curl -JLO 'https://raw.githubusercontent.com/CMSgov/dpc-app/main/dpc-web/public/snippet.txt'
+```
 
 #### 3b. Create your public key snippet
 
-{% capture snippet %}openssl dgst -sign private.pem -sha256 -out snippet.txt.sig snippet.txt{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```bash
+openssl dgst -sign private.pem -sha256 -out snippet.txt.sig snippet.txt
+```
 
 #### 4. Generate a verified public key signature  
 
 Select **copy** on the DPC Sandbox site or copy the command invocation below.
 
-{% capture snippet %}openssl base64 -in snippet.txt.sig -out signature.sig{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```bash
+openssl base64 -in snippet.txt.sig -out signature.sig
+```
 
 ## 4. Upload your public key in the DPC Sandbox site
 

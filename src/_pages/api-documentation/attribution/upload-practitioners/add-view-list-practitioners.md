@@ -10,44 +10,54 @@ in-page-nav: true
 
 ## List all practitioners
 
-The `GET` `/Practitioner` operation lets you retrieve a [bundle](https://www.hl7.org/fhir/STU3/bundle.html) of Practitioner Resources. 
+The `GET` `/Practitioner` operation lets you retrieve a [bundle](https://www.hl7.org/fhir/R4/bundle.html) of Practitioner Resources. 
 
 **Example request**
-{% capture snippet %}
-GET /api/v1/Practitioner
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Practitioner
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner' \
  -H "Authorization: Bearer $BEARER_TOKEN" \
  -H 'Accept: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 ## Get a specific practitioner
 
 Retrieve a single practitioner by providing an NPI number. 
 
 **Example request**
-{% capture snippet %}
-GET /api/v1/Practitioner?identifier={PRACTITIONER_NPI}
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="http" %}
+
+<div class="no-copy" markdown="1">
+
+```http
+GET /api/v3/Practitioner?identifier={PRACTITIONER_NPI}
+```
+
+</div>
 
 **Example cURL command**
-{% capture snippet %}
-curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner?identifier={PRACTITIONER_NPI}' \
+
+```bash
+curl 'https://sandbox.dpc.cms.gov/api/v3/Practitioner?identifier={PRACTITIONER_NPI}' \
  -H "Authorization: Bearer $BEARER_TOKEN" \
  -H 'Accept: application/fhir+json' \
  -H 'Content-Type: application/fhir+json'
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="shell" can_copy=true %}
+```
 
 **Example response**
 
-{% capture snippet %}
+<div class="no-copy" markdown="1">
+
+```json
 {
   "resourceType": "Bundle",
   "type": "searchset",
@@ -60,7 +70,7 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner?identifier={PRACTITIONER_N
         "meta": {
           "lastUpdated": "2020-06-10T18:43:14.150+00:00",
           "profile": [
-            "https://dpc.cms.gov/api/v1/StructureDefinition/dpc-profile-practitioner"
+            "https://dpc.cms.gov/api/v3/StructureDefinition/dpc-profile-practitioner"
           ]
         },
         "identifier": [
@@ -81,6 +91,6 @@ curl 'https://sandbox.dpc.cms.gov/api/v1/Practitioner?identifier={PRACTITIONER_N
     }
   ]
 }
+```
 
-{% endcapture %}
-{% include copy_snippet.html code=snippet language="json" %}
+</div>
