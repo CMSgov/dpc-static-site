@@ -171,7 +171,6 @@ To retrieve a single patient's history:
 
 ```diff
 - GET /api/v1/Patient/{PATIENT_ID}/$everything
-- GET /api/v1/Patient/{PATIENT_ID}/$export
 + GET /api/v3/Group/{GROUP_ID}/$export
 ```
 
