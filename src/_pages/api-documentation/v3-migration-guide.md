@@ -2,45 +2,44 @@
 layout: api-docs
 page_title: "Migrating to v3"
 seo_title: "Migrating to v3"
-description: "Changes from v1 and step-by-step instructions for migrating to DPC API v3."
+description: "Update your DPC API v1 integration for v3 and run your first v3 export."
 in-page-nav: true
 ---
 
 # {{ page.page_title }}
 
-DPC API v3 introduces some major changes from v1 to align with current healthcare data standards. This guide covers what's new in v3 and how to update your integration.
+DPC API v3 introduces major changes from v1, including the move from STU3 to [HL7® FHIR® R4](https://hl7.org/fhir/R4/). v3 further aligns with FHIR standards and provides more timely access to Medicare claims data.
 
-All v3 resources use [HL7® FHIR® R4](https://hl7.org/fhir/R4/). v1 used STU3, so you may need to update how you parse resources.
+This guide will help you understand what changed and make the necessary updates for your integration.
 
 ## Migration checklist
 
-- [Change your base URL](#base-url-changes-from-apiv1-to-apiv3) from `/api/v1` to `/api/v3`.
-- [Change the JWT `aud` claim](#the-jwt-aud-claim-changes) to the v3 token URL.
-- [Rebuild your `X-Provenance` header](#the-x-provenance-header-uses-the-r4-provenance-shape) in R4 format.
-- [Rename `$add` and `$remove`](#add-and-remove-are-renamed-to-member-add-and-member-remove) to `$member-add` and `$member-remove`.
-- [Replace `/Patient/{PATIENT_ID}/$everything` and `/Patient/{PATIENT_ID}/$export`](#group-export-replaces-single-patient-operations) with a Group export.
-- [Update your parsers](#claims-data-uses-r4-and-carin-blue-button) for R4 and CARIN Blue Button resources.
-- [Stop matching on FHIR resource IDs](#resource-ids-dont-carry-over-from-v1). Match on MBI and claim control number instead.
-- [Check your `_since` logic](#_since-has-a-new-date-floor) for the new date floor.
-- [Update job status handling](#job-status-responses-are-simpler) for the new response format.
-- Run a full, unfiltered v3 export once to rebuild your local history.
+- Switch to the [v3 base URL](#api-base-url).
+- Set the [JWT aud claim](#jwt-audience) to the v3 token URL for your environment.
+- Use R4 Provenance in the [X-Provenance header](#x-provenance-attestation).
+- Replace `$add` and `$remove` with [$member-add and $member-remove](#group-membership-operations).
+- Replace single-patient export calls with [Group exports](#replace-single-patient-requests-with-group-exports).
+- Update your polling and download code for the [v3 export manifest](#export-job-status-and-manifest).
+- Update your parser for [R4 claims resources](#claims-resource-formats).
+- Check which identifiers you can use to [match patients and claims](#resource-ids-across-versions) across versions.
+- Run a [full v3 export](#run-your-first-v3-export) for each Group before you resume incremental exports.
 
 ## What changed
 
-### Base URL changes from /api/v1 to /api/v3
+### API base URL
 
-Every endpoint uses the `/api/v3` path. There are no changes to the hostname.
+Replace `/api/v1` with `/api/v3` in your API configuration. Keep the hostname for your environment.
 
 <div class="no-copy" markdown="1">
 
 ```diff
-- https://prod.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$export
-+ https://prod.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export
+- https://sandbox.dpc.cms.gov/api/v1/Group/{GROUP_ID}/$export
++ https://sandbox.dpc.cms.gov/api/v3/Group/{GROUP_ID}/$export
 ```
 
 </div>
 
-This also applies to URLs inside request bodies and responses, such as `Content-Location`, `output[].url` in the job manifest, and StructureDefinition profile URLs:
+Update any versioned URLs you store or compare, such as the URL in a resource's `meta.profile` array.
 
 <div class="no-copy" markdown="1">
 
@@ -55,11 +54,9 @@ This also applies to URLs inside request bodies and responses, such as `Content-
 
 </div>
 
-If you store or compare any of these URLs, update them too.
+### JWT audience
 
-### The JWT aud claim changes
-
-The `aud` claim in the JWT you sign to get a bearer token must point to the v3 token endpoint. `/api/v3/Token/auth` will reject a JWT with a v1 `aud`.
+Before signing your JSON Web Token (JWT), set its `aud` claim to the full v3 token URL for your environment.
 
 <div class="no-copy" markdown="1">
 
@@ -67,8 +64,8 @@ The `aud` claim in the JWT you sign to get a bearer token must point to the v3 t
   {
     "iss": "{CLIENT_TOKEN}",
     "sub": "{CLIENT_TOKEN}",
--   "aud": "https://prod.dpc.cms.gov/api/v1/Token/auth",
-+   "aud": "https://prod.dpc.cms.gov/api/v3/Token/auth",
+-   "aud": "https://sandbox.dpc.cms.gov/api/v1/Token/auth",
++   "aud": "https://sandbox.dpc.cms.gov/api/v3/Token/auth",
     "exp": {EXPIRATION_UNIX_TIME},
     "jti": "{JWT_ID}"
   }
@@ -76,13 +73,16 @@ The `aud` claim in the JWT you sign to get a bearer token must point to the v3 t
 
 </div>
 
-### The X-Provenance header uses the R4 Provenance shape
+See [Get a bearer token]({{ '/api-documentation/get-bearer-token.html' | relative_url }}) for the full token request.
 
-Requests that create or change a Group still require an [X-Provenance attestation header]({{ '/api-documentation/attribution/attestation.html#build-the-x-provenance-header' | relative_url }}). Update the following three fields:
+### X-Provenance attestation
 
-- `reason` is a list of [CodeableConcepts](https://www.hl7.org/fhir/uv/phd/STU1/CodeableConcepts.html), so each code moves inside a `coding` array.
-- `agent.whoReference` becomes `agent.who`.
-- `agent.onBehalfOfReference` becomes `agent.onBehalfOf`.
+When you create or update a Group, send an R4 Provenance resource in the `X-Provenance` header.
+
+- Set `meta.profile` to the v3 attestation profile URL.
+- Move each `reason` object's `code` and `system` into the `coding` array.
+- Rename `agent.whoReference` to `agent.who`.
+- Rename `agent.onBehalfOfReference` to `agent.onBehalfOf`.
 
 <div class="no-copy" markdown="1">
 
@@ -137,9 +137,11 @@ Requests that create or change a Group still require an [X-Provenance attestatio
 
 </div>
 
-### $add and $remove are renamed to $member-add and $member-remove
+See the [v3 attestation template]({{ '/api-documentation/attribution/attestation.html#build-the-x-provenance-header' | relative_url }}) for the complete header value.
 
-The Group membership operations use the names from the [Da Vinci Member Attribution (ATR)](https://hl7.org/fhir/us/davinci-atr/) implementation guide. Each request body is unchanged between v1 and v3.
+### Group membership operations
+
+Replace `$add` with `$member-add` and `$remove` with `$member-remove` in your request URLs. Keep the request bodies. Send the [R4 `X-Provenance` header](#x-provenance-attestation) with `$member-add` requests.
 
 <div class="no-copy" markdown="1">
 
@@ -153,36 +155,43 @@ The Group membership operations use the names from the [Da Vinci Member Attribut
 
 </div>
 
-### Group export replaces single-patient operations
+The Group membership operations use the names from the [Da Vinci Member Attribution (ATR)](https://hl7.org/fhir/us/davinci-atr/) implementation guide.
 
-v3 has no direct equivalent for `/Patient/{PATIENT_ID}/$everything` or `/Patient/{PATIENT_ID}/$export`. All claims data now comes from `/Group/{GROUP_ID}/$export`.
+### Replace single-patient requests with Group exports
 
-If you used `$everything` to fetch one patient's history synchronously, export the patient's Group and filter the results by MBI. To keep files small, combine `_type` with `_since`.
+In v1, `$everything` returned a patient's history in the response body. In v3, you start a Group export, poll the job status, and download the exported files.
+
+To retrieve a single patient's history:
+
+1. Export a Group that includes the patient.
+2. Find the Patient resource by its Medicare Beneficiary Identifier (MBI).
+3. Use its `Patient/{PATIENT_ID}` reference to find the patient's Coverage and ExplanationOfBenefit resources.
 
 <div class="no-copy" markdown="1">
 
 ```diff
 - GET /api/v1/Patient/{PATIENT_ID}/$everything
-+ GET /api/v3/Group/{GROUP_ID}/$export?_type=ExplanationOfBenefit,Patient,Coverage
+- GET /api/v1/Patient/{PATIENT_ID}/$export
++ GET /api/v3/Group/{GROUP_ID}/$export
 ```
 
 </div>
 
-Previously, `$everything` returned `200 OK` with a Bundle. Now, `$export` starts an asynchronous job which returns `202 Accepted`. You can poll the `Content-Location` URL until the job finishes. See [Export Data]({{ '/api-documentation/export-data.html' | relative_url }}) for the full job flow.
+### Claims resource formats
 
-### Claims data uses R4 and CARIN Blue Button
+DPC v3 replaces STU3 resources with R4 resources that follow the [CARIN Blue Button](https://hl7.org/fhir/us/carin-bb/) implementation guide. If your integration reads Patient, Coverage, or ExplanationOfBenefit fields by path, check which paths changed in R4.
 
-v1 returned STU3 resources from Beneficiary FHIR Data (BFD) v1. v3 returns R4 resources that follow the [CARIN Blue Button](https://hl7.org/fhir/us/carin-bb/) implementation guide. If you parse Patient, Coverage, or ExplanationOfBenefit fields by path, expect to update those paths.
+Select the **R3 Diff** tab in each resource's documentation to compare STU3 and R4:
 
-For a full list of field changes, see the **R3 Diff** tab of each Resource Content panel in the FHIR documentation:
+- [ExplanationOfBenefit](https://hl7.org/fhir/R4/explanationofbenefit.html#resource){: target="_blank"}
+- [Patient](https://hl7.org/fhir/R4/patient.html#resource){: target="_blank"}
+- [Coverage](https://hl7.org/fhir/R4/coverage.html#resource){: target="_blank"}
 
-- [ExplanationOfBenefit](https://hl7.org/fhir/R4/explanationofbenefit.html#resource)
-- [Patient](https://hl7.org/fhir/R4/patient.html#resource)
-- [Coverage](https://hl7.org/fhir/R4/coverage.html#resource)
+Use the [sample export files]({{ '/dpc-data.html#sample-files' | relative_url }}) to check how your integration reads the R4 resources.
 
 ### Error responses
 
-In v3, every error response contains an R4 [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) in the response body.
+DPC v3 uses [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) resources to describe errors. The `issue` array contains severity, code, and issue details.
 
 <div class="no-copy" markdown="1">
 
@@ -193,7 +202,7 @@ In v3, every error response contains an R4 [OperationOutcome](https://hl7.org/fh
     {
       "severity": "error",
       "code": "invalid",
-      "diagnostics": "Error message here"
+      "diagnostics": "'_since' query parameter cannot be a future date"
     }
   ]
 }
@@ -201,9 +210,9 @@ In v3, every error response contains an R4 [OperationOutcome](https://hl7.org/fh
 
 </div>
 
-### Extension and code system URLs changed
+### Extension and code system URLs
 
-Extension and code system URLs now use a `StructureDefinition` or `CodeSystem` path named after the source data element. If you read extensions by URL, update your lookups.
+Compare the URLs in your code with those in a v3 export. In the examples below, extension URLs use `/StructureDefinition/` and code system URLs use `/CodeSystem/`.
 
 <div class="no-copy" markdown="1">
 
@@ -223,38 +232,44 @@ Extension and code system URLs now use a `StructureDefinition` or `CodeSystem` p
 
 </div>
 
-### Resource IDs don't carry over from v1
+### Resource IDs across versions
 
 {% include alert.html variant="warning" heading="Don't use FHIR IDs to match resources between versions" text="<code>Patient.id</code>, <code>Coverage.id</code>, and <code>ExplanationOfBenefit.id</code> in v3 don't match v1. The ID ranges can overlap, so a v3 ID may point to a different record in v1." classNames="measure-6" %}
 
-- **To match patients:** use the Medicare Beneficiary Identifier (MBI), which has the system `http://hl7.org/fhir/sid/us-mbi`. A Patient can have more than 1 MBI. Each MBI has a `period`, and the current MBI has no end date.
-- **To match claims:** use the ExplanationOfBenefit claim control number identifier, `CLM-CNTL-NUM`.
+- **To match patients**, use the MBI in `Patient.identifier` with the system `http://hl7.org/fhir/sid/us-mbi`. A patient can have multiple MBIs. A patient's current MBI has no `period.end`.
+- **To match claims**, find the v3 claim control number in `ExplanationOfBenefit.identifier` with the system `https://bluebutton.cms.gov/identifiers/CLM-CNTL-NUM`. Confirm that your v1 data has the corresponding value before matching claims across versions.
 
-If you only need v3 data going forward, run a full v3 export and replace your v1 data, instead of merging the two.
+To rebuild your local dataset with v3 data, [run a full v3 export](#run-your-first-v3-export).
 
-### _since has a new date floor
+### Updates to _since
 
-All v3 claims data was loaded in March 2026, so no v3 resource has a `lastUpdated` date before then. This changes what `_since` returns:
+The `_since` parameter filters against a resource's `lastUpdated` timestamp, not the claim's service date.
 
-- A `_since` date on or after March 26, 2026 works as before and returns resources updated after that date.
-- A `_since` date before March 26, 2026 returns all historical data for every patient in the Group, which is the same as leaving `_since` out.
+- If you set `_since` to a date before March 26, 2026, DPC returns all available history for the requested resource types.
+- If you set `_since` to March 26, 2026 or later, DPC returns resources updated after the specified timestamp.
 
-Since your first full v3 export will return all historical data, it may be large and slow. We recommend requesting one Group at a time. If a job times out, retry it before you start the next Group.
+For [incremental exports]({{ '/api-documentation/export-data/how-to-filter.html#the-_since-parameter' | relative_url }}), set `_since` to the `transactionTime` from your last successful v3 export for that Group.
 
-After your first full v3 export, use `transactionTime` from your last job as your next `_since` value.
+The `_since` filter applies to every patient in the Group. To retrieve the full history of newly added patients, export without `_since`.
 
-### Job status responses are simpler
+### Export job status and manifest
 
-`GET /api/v3/Jobs/{JOB_ID}` still returns `202 Accepted` while a job runs and `200 OK` with a manifest when it's done. Other parts of the response have changed:
+While the job is running, DPC returns `202 Accepted`. When the job is complete, DPC returns `200 OK` and includes the manifest in the response body.
 
-- The response has no `Expires` header. Completed jobs no longer return `410 Gone` after 24 hours.
-- `output[]` entries have no checksum or file-length extensions. Remove any integrity checks that use them.
-- `X-Progress` no longer reports a percentage.
-- Errors are no longer NDJSON files. The `error` array points to `GET /api/v3/Jobs/{JOB_ID}/OperationOutcome`. That endpoint returns all of the job's errors in a single R4 OperationOutcome.
-- File names in `output[].url` follow a different pattern. Use the manifest URLs exactly as given, instead of building them manually.
+- Stop expecting an `Expires` header or a `410 Gone` response after 24 hours.
+- Use the HTTP status to determine whether the job is still running. `X-Progress` no longer reports a percentage.
+- Remove checks that depend on the v1 checksum and file-length extensions in `output[]`.
+- Download files from `output[].url`. The file naming pattern changes in v3.
+- If the manifest has an `error` entry, fetch its URL and read the `issue` array in the returned R4 [OperationOutcome](#error-responses).
 
-The `$export` request can also return `502 Bad Gateway` if the claims backend rejects the job. Retry the request later.
+If you receive a `502 Bad Gateway`, retry that request later. If you're polling a job, retry its status URL. See [export job status codes]({{ '/api-documentation/export-data.html#check-status-of-the-export-job' | relative_url }}).
+
+## Run your first v3 export
+
+1. Start a [Group export]({{ '/api-documentation/export-data.html#initiate-the-export' | relative_url }}) without `_since` or `_type` to retrieve all available history and resource types. Run one Group at a time. If a job times out, retry the export before starting the next Group.
+2. Download and process the files. Save the manifest's `transactionTime` for that Group after processing succeeds.
+3. For the next incremental export, pass the Group's saved `transactionTime` as `_since`. Update the saved value after each successful incremental export.
 
 ## Getting help
 
-For questions this guide doesn't answer, contact the DPC team through [Support]({{ '/support.html' | relative_url }}) or email [{{ site.email }}](mailto:{{ site.email }}).
+For help with your migration, visit [DPC Support]({{ '/support.html' | relative_url }}) or email [{{ site.email }}](mailto:{{ site.email }}).
